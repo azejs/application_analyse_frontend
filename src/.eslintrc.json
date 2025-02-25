@@ -1,0 +1,12 @@
+{
+    "rules": {
+      "no-warning-comments": [
+        "warn",
+        {
+          "terms": ["Failed to parse source map"],
+          "location": "anywhere"
+        }
+      ]
+    }
+  }
+  

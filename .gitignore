@@ -76,8 +76,7 @@ dist/
 .vuepress/dist
 
 # Hugo files
-/public/
-/resources/
+
 
 # Gridsome build output
 .gridsome/cache/

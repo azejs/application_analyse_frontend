@@ -30,24 +30,27 @@ const Sidebar = ({ collapsed, handleToggleCollapse }) => {
 
   const menuItems = [
     { key: '/dashboard', icon: <DashboardIcon />, text: 'Tableau de Bord' },
+    { key: '/analyse', icon: <AssessmentIcon />, text: 'Analyse' },
+    
     {
-      key: '/analyse',
-      icon: <AssessmentIcon />,
-      text: 'Analyse',
+      key: '/rapports',
+      icon: <ReportIcon /> ,
+      text: 'Rapports',
       subMenu: [
-        { key: '/analyse/fichiers', text: 'Fichiers' },
-        { key: '/analyse/hachages', text: 'Hachages' },
-        { key: '/analyse/domaines', text: 'Domaines' },
-        { key: '/analyse/ips', text: 'Adresses IP' },
+  
+        { key: '/raport/fichiers', text: 'Fichiers' },
+        { key: '/raport/hachages', text: 'Hachages' },
+        { key: '/raport/domaines', text: 'Domaines' },
+        { key: '/raport/ips', text: 'Adresses IP' },
       ],
     },
-    { key: '/rapports', icon: <ReportIcon />, text: 'Rapports' },
+
     {
       key: '/base-de-connaissances',
       icon: <SecurityIcon />,
-      text: 'Base de Connaissances',
+      text: 'Menaces',
       subMenu: [
-        { key: '/base-de-connaissances/menaces-connues', text: 'Menaces Connues' },
+        { key: '/base-conn/menaces-connues', text: 'Menaces Connues' },
         { key: '/base-de-connaissances/flux-de-menaces', text: 'Flux de Menaces' },
         { key: '/base-de-connaissances/signatures', text: 'Signatures' },
       ],

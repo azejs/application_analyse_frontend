@@ -16,23 +16,21 @@ const MainContainer = styled('div')({
 // Styles pour le contenu principal
 const MainContent = styled('div')(({ collapsed }) => ({
   flexGrow: 1,
-
   overflowY: 'auto', // Ajoute une barre de défilement verticale si nécessaire
-  //marginLeft: collapsed ? '80px' : '250px', // Ajustement dynamique de la marge
   transition: 'margin-left 0.3s',
-  padding: '0.1cm', // Espace de 0.5 cm autour du contenu
+  padding: '0.5rem', // Espace autour du contenu
   marginTop: '64px',
   width: '100%', // Prend toute la largeur
-  minHeight: 'calc(100vh - 64px)', // Correction de la syntaxe
+  minHeight: 'calc(100vh - 64px)',
   display: 'flex',
   flexDirection: 'column',
-  
 }));
 
 // Styles pour le contenu des enfants
 const ChildrenContainer = styled('div')({
   flexGrow: 1,
   overflowY: 'auto', // Ajoute une barre de défilement verticale si nécessaire
+  padding: '1rem',
 });
 
 const MainLayout = ({ children }) => {
@@ -45,14 +43,15 @@ const MainLayout = ({ children }) => {
   return (
     <MainContainer>
       <Sidebar collapsed={collapsed} />
-      
+      <Box sx={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
         <Header collapsed={collapsed} handleToggleCollapse={handleToggleCollapse} />
         <MainContent collapsed={collapsed}>
-        
-          {children}
-      
+          <ChildrenContainer>
+            {children}
+          </ChildrenContainer>
+        </MainContent>
         <Footer />
-      </MainContent>
+      </Box>
     </MainContainer>
   );
 };

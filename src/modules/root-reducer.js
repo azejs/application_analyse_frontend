@@ -1,9 +1,9 @@
 import { combineReducers } from 'redux';
-import loginReducer from './Auth/reducers';
+import authReducer from './Auth/reducer';
 
 
 const rootReducer = combineReducers({
-  login: loginReducer,
+  auth: authReducer
 });
 
 export default rootReducer;

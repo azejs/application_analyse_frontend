@@ -1,5 +1,5 @@
 import { styled } from '@mui/system';
-import faculteImage from './../../assets/images/53.jpg';
+import faculteImage from './../../images/53.jpg';
 // Conteneur principal
 export const LoginContainer = styled('div')({
   display: 'flex',

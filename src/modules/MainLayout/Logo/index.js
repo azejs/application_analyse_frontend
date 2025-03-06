@@ -1,7 +1,7 @@
 import React from 'react';
 import { Box } from '@mui/material';
-import logoSmall from './../../../assets/images/log1.jpg';
-import logoLarge from './../../../assets/images/log2.jpg';
+import logoSmall from './../../../images/log1.jpg';
+import logoLarge from './../../../images/log2.jpg';
 
 const Logo = ({ collapsed }) => {
   return (

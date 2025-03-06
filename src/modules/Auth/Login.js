@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { loginRequest } from './actions';
+import { demandeConnexion } from '../Auth/actions';
 import { useNavigate, Link } from 'react-router-dom';
 import {
   Grid,
@@ -22,8 +22,8 @@ const Login = () => {
   });
 
   const dispatch = useDispatch();
-  const error = useSelector((state) => state.login.loginError);
-  const isLoggedIn = useSelector((state) => state.login.isLoggedIn);
+  const error = useSelector((state) => state.auth?.loginError ?? null); // ✅ Correction ici
+  const isLoggedIn = useSelector((state) => state.auth?.isAuthenticated ?? false); // ✅ Correction ici
   const navigate = useNavigate();
 
   const handleChange = (e) => {
@@ -36,12 +36,12 @@ const Login = () => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    dispatch(loginRequest(formData));
+    dispatch(demandeConnexion(formData));
   };
 
   useEffect(() => {
     if (isLoggedIn) {
-      navigate('/home/dashboard');
+      navigate('/dashboard');
     }
   }, [isLoggedIn, navigate]);
 
@@ -96,11 +96,11 @@ const Login = () => {
             Se connecter
           </Button>
           <Grid container>
-            <Grid item>
+            {/* <Grid item>
               <Link to="/register" variant="body2">
                 {"Pas de compte ? S'inscrire"}
               </Link>
-            </Grid>
+            </Grid> */}
           </Grid>
         </Box>
       </LoginFormContainer>

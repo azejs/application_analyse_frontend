@@ -2,7 +2,7 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import { Link } from 'react-router-dom';
 import { Box, styled } from '@mui/material';
-import logo from './../assets/images/log1.jpg';
+import logo from './../images/log1.jpg';
 
 // Styles personnalisés avec styled de Material UI
 const LogoContainer = styled(Box)(({ theme }) => ({

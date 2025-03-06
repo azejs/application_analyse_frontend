@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { registerRequest } from './actions';
+import { demandeInscription } from '../Auth/actions';
 import { useNavigate, Link } from 'react-router-dom';
 import {
   Grid,
@@ -39,7 +39,7 @@ const Register = () => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    dispatch(registerRequest(formData));
+    dispatch(demandeInscription(formData));
   };
 
   useEffect(() => {

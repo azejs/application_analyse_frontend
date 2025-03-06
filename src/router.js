@@ -1,184 +1,113 @@
-import React, { Suspense, lazy } from 'react';
-import { Routes, Route, Navigate, BrowserRouter as Router } from 'react-router-dom';
-import { useSelector } from 'react-redux';
+import React, { Suspense, lazy, useEffect, useState } from 'react';
+import { Routes, Route, Navigate, BrowserRouter as Router, useNavigate, useLocation } from 'react-router-dom';
+import { useSelector, useDispatch } from 'react-redux';
+import { checkTokenExpiration, demandeDeconnexion } from './modules/Auth/actions';
 import MainLayout from './modules/MainLayout';
-import { CircularProgress, Box, Typography } from '@mui/material';
-import { styled } from '@mui/material/styles';
+import { Box, LinearProgress } from '@mui/material';
 
-// Composant Accueil chargé de manière paresseuse
-const Accueil = lazy(() => import('./modules/Dashbord'));
-
-// Routes publiques
+// Chargement dynamique des pages
+const Accueil = lazy(() => import('./modules/Accueil'));
+const Login = lazy(() => import('./modules/Auth/Login'));
+const Register = lazy(() => import('./modules/Auth/Register'));
+const CompyAnalysis = lazy(() => import('./modules/SecurityAnalysis'));
+const ComSavedFiles = lazy(() => import('./modules/SavedFiles'));
+const ComDomain = lazy(() => import('./modules/DomainList'));
+const ComAdress = lazy(() => import('./modules/AdressListe'));
+const ComReport = lazy(() => import('./modules/Report'));
+const ComMenaceConnu = lazy(() => import('./modules/threats'));
+// Définition des routes publiques
 const publicRoutes = [
-  {
-    path: "/login",
-    exact: true,
-    component: lazy(() => import('./modules/Auth/Login')),
-  },
-  {
-    path: "/register",
-    exact: true,
-    component: lazy(() => import('./modules/Auth/Register')),
-  },
+  { path: "/login", component: Login },
+  { path: "/register", component: Register },
 ];
 
-// Routes privées
+// Définition des routes privées
 const privateRoutes = [
-  {
-    key: '/dashboard',
-    path: '/dashboard',
-    component: Accueil,
-  },
-  {
-    key: '/analyse/fichiers',
-    path: '/analyse/fichiers',
-    title: 'Analyse de Fichiers',
-  },
-  {
-    key: '/analyse/hachages',
-    path: '/analyse/hachages',
-    title: 'Analyse de Hachages',
-  },
-  {
-    key: '/analyse/domaines',
-    path: '/analyse/domaines',
-    title: 'Analyse de Domaines',
-  },
-  {
-    key: '/analyse/ips',
-    path: '/analyse/ips',
-    title: 'Analyse d\'Adresses IP',
-  },
-  {
-    key: '/rapports',
-    path: '/rapports',
-    title: 'Rapports',
-  },
-  {
-    key: '/base-de-connaissances/menaces-connues',
-    path: '/base-de-connaissances/menaces-connues',
-    title: 'Menaces Connues',
-  },
-  {
-    key: '/base-de-connaissances/flux-de-menaces',
-    path: '/base-de-connaissances/flux-de-menaces',
-    title: 'Flux de Menaces',
-  },
-  {
-    key: '/base-de-connaissances/signatures',
-    path: '/base-de-connaissances/signatures',
-    title: 'Signatures',
-  },
-  {
-    key: '/outils/sandbox',
-    path: '/outils/sandbox',
-    title: 'Sandbox',
-  },
-  {
-    key: '/outils/analyse-statique',
-    path: '/outils/analyse-statique',
-    title: 'Analyse Statique',
-  },
-  {
-    key: '/outils/analyse-dynamique',
-    path: '/outils/analyse-dynamique',
-    title: 'Analyse Dynamique',
-  },
-  {
-    key: '/administration/utilisateurs',
-    path: '/administration/utilisateurs',
-    title: 'Gestion des Utilisateurs',
-  },
-  {
-    key: '/administration/logs',
-    path: '/administration/logs',
-    title: 'Logs d\'Activité',
-  },
-  {
-    key: '/administration/configuration',
-    path: '/administration/configuration',
-    title: 'Configuration',
-  },
+  { path: "/dashboard", component: Accueil },
+  { path: "/analyse",component: CompyAnalysis },
+  { path: "/raport/fichiers",component: ComSavedFiles },
+  { path: "/raport/domaines", component: ComDomain },
+  { key: '/raport/hachages', text: 'Hachages' },
+  { path: "/raport/ips", component: ComAdress },
+  { path: "/rapports", component: ComReport },
+  { path: "/base-conn/menaces-connues",  component: ComMenaceConnu },
+  { path: "/base-de-connaissances/flux-de-menaces", title: "Flux de Menaces" },
+  { path: "/base-de-connaissances/signatures", title: "Signatures" },
+  { path: "/outils/sandbox", title: "Sandbox" },
+  { path: "/outils/analyse-statique", title: "Analyse Statique" },
+  { path: "/outils/analyse-dynamique", title: "Analyse Dynamique" },
+  { path: "/administration/utilisateurs", title: "Gestion des Utilisateurs" },
+  { path: "/administration/logs", title: "Logs d'Activité" },
+  { path: "/administration/configuration", title: "Configuration" },
 ];
 
-// Style personnalisé pour le contenu avec Material UI
-const StyledContent = styled(Box)(({ theme }) => ({
-  flexGrow: 1,
-  padding: theme.spacing(3),
-  transition: theme.transitions.create('margin', {
-    easing: theme.transitions.easing.sharp,
-    duration: theme.transitions.duration.leavingScreen,
-  }),
-}));
-
-// Composant pour les routes privées
 function PrivateRoute({ children }) {
-  const isLoggedIn = useAuth();
-
-  if (isLoggedIn === null) {
-    return <CircularProgress />; // Utilisation d'un spinner Material UI
-  }
-
-  if (!isLoggedIn) {
-    return <Navigate to="/login" />; // Redirection vers la page de connexion
-  }
-
-  return <MainLayout>{children}</MainLayout>; // Envelopper le contenu privé avec le layout
+  const isAuthenticated = useSelector((state) => state.auth?.isAuthenticated ?? false);
+  return isAuthenticated ? <MainLayout>{children}</MainLayout> : <Navigate to="/login" replace />;
 }
 
-// Hook pour vérifier l'authentification
-function useAuth() {
-  const isLoggedIn = useSelector(state => state.login.isLoggedIn === true);
-  return isLoggedIn;
-}
+function AppRouterWrapper() {
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const isAuthenticated = useSelector((state) => state.auth?.isAuthenticated ?? false);
+  const tokenExpiration = useSelector((state) => state.auth?.tokenExpiration ?? null);
 
-// Composant pour afficher un titre dynamique
-function DynamicTitle({ title }) {
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (!isAuthenticated) {
+      const token = localStorage.getItem('token');
+      if (token) {
+        dispatch(checkTokenExpiration());
+      }
+    }
+  }, [dispatch, isAuthenticated]);
+
+  useEffect(() => {
+    if (!isAuthenticated || (tokenExpiration && Date.now() > tokenExpiration)) {
+      dispatch(demandeDeconnexion());
+      navigate('/login');
+    }
+  }, [isAuthenticated, tokenExpiration, dispatch, navigate]);
+
+  useEffect(() => {
+    // Afficher le spinner au début du changement de route
+    setLoading(true);
+    const timer = setTimeout(() => setLoading(false), 1000); // Empêche le flash en gardant un court délai
+    return () => clearTimeout(timer);
+  }, [location]);
+
   return (
-    <Box sx={{ p: 3 }}>
-      <Typography variant="h4">{title}</Typography>
+    <Box sx={{ flexGrow: 1 }}>
+      {loading && <LinearProgress sx={{ position: 'fixed', top: 0, left: 0, width: '100%', zIndex: 1100 }} />}
+      <Suspense fallback={<LinearProgress />}>
+        <Routes>
+          <Route path="/" element={<Navigate to={isAuthenticated ? "/dashboard" : "/login"} />} />
+          {privateRoutes.map((route, index) => (
+            <Route
+              key={index}
+              path={route.path}
+              element={
+                <PrivateRoute>
+                  {route.component ? <route.component /> : null}
+                </PrivateRoute>
+              }
+            />
+          ))}
+          {publicRoutes.map((route, index) => (
+            <Route key={index} path={route.path} element={<route.component />} />
+          ))}
+        </Routes>
+      </Suspense>
     </Box>
   );
 }
 
-// Composant principal Router
 export default function AppRouter() {
   return (
     <Router>
-      <Box sx={{ display: 'flex' }}>
-        <Suspense fallback={<CircularProgress />}>
-          <Routes>
-            <Route path="/" element={<Navigate to="/dashboard" />} /> {/* Redirection par défaut */}
-            
-            {privateRoutes.map((route, index) => (
-              <Route
-                key={index}
-                path={route.path}
-                element={
-                  <PrivateRoute>
-                    <StyledContent>
-                      {route.component ? (
-                        <route.component />
-                      ) : (
-                        <DynamicTitle title={route.title} />
-                      )}
-                    </StyledContent>
-                  </PrivateRoute>
-                }
-              />
-            ))}
-
-            {/* Routes publiques */}
-            {publicRoutes.map((route, index) => (
-              <Route
-                key={index}
-                path={route.path}
-                element={<route.component />}
-              />
-            ))}
-          </Routes>
-        </Suspense>
-      </Box>
+      <AppRouterWrapper />
     </Router>
   );
 }
